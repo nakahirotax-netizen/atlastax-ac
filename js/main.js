@@ -1,129 +1,34 @@
-document.addEventListener('DOMContentLoaded', function () {
-  var toggle = document.querySelector('.nav-toggle');
-  var nav = document.querySelector('.main-nav');
+(function(){
+  // mobile menu
+  var btn=document.querySelector('.menu-btn'),nav=document.querySelector('.gnav');
+  if(btn&&nav){btn.addEventListener('click',function(){var o=nav.classList.toggle('open');btn.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';});}
+  // reveal
+  var els=document.querySelectorAll('.rv');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+    els.forEach(function(el){io.observe(el);});
+  }else{els.forEach(function(el){el.classList.add('in');});}
+  // lightbox for handwritten
+  var lb=document.createElement('div');lb.className='lightbox';lb.innerHTML='<img alt="">';document.body.appendChild(lb);
+  document.querySelectorAll('[data-zoom]').forEach(function(img){img.addEventListener('click',function(){lb.querySelector('img').src=img.src;lb.querySelector('img').alt=img.alt;lb.classList.add('on');});});
+  lb.addEventListener('click',function(){lb.classList.remove('on');});
+  // column filter
+  var fb=document.querySelectorAll('.col-filter button');
+  fb.forEach(function(b){b.addEventListener('click',function(){
+    fb.forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+    var c=b.dataset.cat;
+    document.querySelectorAll('.col-card').forEach(function(card){card.hidden=!(c==='all'||card.dataset.cat===c);});
+  });});
+})();
 
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var isOpen = nav.classList.toggle('is-open');
-      toggle.classList.toggle('is-active', isOpen);
-      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
+// conversion tracking (GA4 key events: phone_click / line_click)
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a || typeof gtag !== 'function') return;
+  var href = a.getAttribute('href');
+  if (href.indexOf('tel:') === 0) {
+    gtag('event', 'phone_click', { page_path: location.pathname });
+  } else if (href.indexOf('lin.ee/') !== -1) {
+    gtag('event', 'line_click', { page_path: location.pathname });
   }
-
-  var dropdownParents = document.querySelectorAll('.has-dropdown');
-  dropdownParents.forEach(function (dropdownParent) {
-    var dropdownLink = dropdownParent.querySelector('a.nav-link');
-    dropdownLink.addEventListener('click', function (e) {
-      if (window.innerWidth <= 860) {
-        e.preventDefault();
-        dropdownParent.classList.toggle('is-open');
-      }
-    });
-  });
-
-  window.addEventListener('resize', function () {
-    if (window.innerWidth > 860) {
-      nav.classList.remove('is-open');
-      toggle.classList.remove('is-active');
-      dropdownParents.forEach(function (dropdownParent) {
-        dropdownParent.classList.remove('is-open');
-      });
-    }
-  });
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-  var counters = document.querySelectorAll('.stat .num, .hero-stat-card .num');
-  if (!counters.length) return;
-
-  counters.forEach(function (el) {
-    var match = el.textContent.trim().match(/^(\d+)(.*)$/);
-    if (!match) return;
-    el.dataset.target = match[1];
-    el.dataset.suffix = match[2];
-    el.textContent = '0' + match[2];
-  });
-
-  function animateCountUp(el) {
-    var target = parseInt(el.dataset.target, 10);
-    var suffix = el.dataset.suffix;
-    var duration = 1400;
-    var startTime = null;
-
-    function step(timestamp) {
-      if (!startTime) startTime = timestamp;
-      var progress = Math.min((timestamp - startTime) / duration, 1);
-      var eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.floor(eased * target) + suffix;
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        el.textContent = target + suffix;
-      }
-    }
-    requestAnimationFrame(step);
-  }
-
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          animateCountUp(entry.target);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.4 });
-    counters.forEach(function (el) { observer.observe(el); });
-  } else {
-    counters.forEach(animateCountUp);
-  }
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-  var filterBtns = document.querySelectorAll('.filter-btn');
-  var columnCards = document.querySelectorAll('.column-card');
-  if (!filterBtns.length || !columnCards.length) return;
-
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
-      btn.classList.add('is-active');
-      var cat = btn.dataset.filter;
-      columnCards.forEach(function (card) {
-        var match = cat === 'all' || card.dataset.category === cat;
-        card.style.display = match ? '' : 'none';
-      });
-    });
-  });
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-  var telButtons = document.querySelectorAll('.tel-reveal');
-  telButtons.forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      if (btn.dataset.revealed !== 'true') {
-        e.preventDefault();
-        var phone = btn.dataset.phone;
-        btn.textContent = '📞 ' + phone;
-        btn.href = 'tel:' + phone.replace(/-/g, '');
-        btn.dataset.revealed = 'true';
-        if (typeof gtag === 'function') {
-          gtag('event', 'phone_reveal', { page_path: location.pathname });
-        }
-      } else if (typeof gtag === 'function') {
-        gtag('event', 'phone_click', { page_path: location.pathname });
-      }
-    });
-  });
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-  var lineButtons = document.querySelectorAll('.btn-line');
-  lineButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      if (typeof gtag === 'function') {
-        gtag('event', 'line_click', { page_path: location.pathname });
-      }
-    });
-  });
 });
