@@ -22,6 +22,7 @@ This site is a Japanese tax accounting firm (税理士事務所) specialized in 
 - [資金調達・融資サポート](https://atlastax-ac.com/services/shikin.html)
 - [セカンドオピニオンサービス](https://atlastax-ac.com/services/second-opinion.html)
 - [生命保険・資産運用相談](https://atlastax-ac.com/services/fp.html)
+- [相続税の申告](https://atlastax-ac.com/services/souzoku.html): 相続税申告書の作成・提出(15万円〜)
 
 ## コラム(治療院経営の税務・経営に関する解説記事)
 
